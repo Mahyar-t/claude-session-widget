@@ -1,0 +1,37 @@
+{
+  "name": "session-widget-for-claude-code",
+  "displayName": "Session & Run Manager for Claude Code",
+  "description": "Side bar panel with all your Claude Code sessions and the calculations they run, including detached ones. Unofficial.",
+  "version": "0.3.3",
+  "publisher": "MahyarTaherpour",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Mahyar-t/claude-session-widget.git" },
+  "bugs": { "url": "https://github.com/Mahyar-t/claude-session-widget/issues" },
+  "homepage": "https://github.com/Mahyar-t/claude-session-widget#readme",
+  "engines": { "vscode": "^1.106.0" },
+  "categories": ["Other"],
+  "keywords": ["claude", "claude code", "sessions", "monitor"],
+  "icon": "icon.png",
+  "main": "./extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [{ "id": "claudeSessionWidget", "title": "Claude Sessions", "icon": "sessions.svg" }]
+    },
+    "views": {
+      "claudeSessionWidget": [
+        { "type": "webview", "id": "claudeSessionWidget.view", "name": "Claude Sessions", "icon": "sessions.svg" }
+      ]
+    },
+    "commands": [
+      { "command": "claudeSessionWidget.open", "category": "Claude Sessions", "title": "Open in Floating Window", "icon": "$(multiple-windows)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "claudeSessionWidget.open", "when": "view == claudeSessionWidget.view", "group": "navigation" }
+      ]
+    }
+  }
+}

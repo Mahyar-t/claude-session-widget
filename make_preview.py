@@ -24,14 +24,15 @@ def run(key, title, minutes=83, **changes):
             "load": [3.9 + 0.5 * math.sin(i / 3) for i in range(240)], **changes}
 
 
-def session(key, name, status, runs=(), minutes=11, tool="", reply="", waiting_for="", context=250_000):
+def session(key, name, status, runs=(), minutes=11, tool="", reply="", waiting_for="", context=250_000,
+            prompt="Make small versions of all photos"):
     replies = context // 2500
     return {"id": key, "name": name, "cwd": "C:\\work\\shop", "status": status, "waiting_for": waiting_for,
             "since": NOW - 60 * minutes, "where": "claude-vscode", "open": True, "agents": 0, "runs": list(runs),
             "tokens": {"read": context * 90, "written": context * 4 // 5, "replies": replies, "context": context,
                        "window": 1_000_000, "summaries": context // 200_000,
                        "history": [900 + 700 * (i * i % 7) + context // 400 for i in range(240)]},
-            "last": {"prompt": "Make small versions of all photos", "reply": reply, "tool": tool, "plan": "", "title": ""}}
+            "last": {"prompt": prompt, "reply": reply, "tool": tool, "plan": "", "title": ""}}
 
 
 SESSIONS = [
@@ -44,8 +45,11 @@ SESSIONS = [
     session("c", "Test the web shop", "idle", [
         run("tests", "run_tests.py --all", 46, lines=["checkout page: passed"])], 35,
         reply="The tests are running. I will list the failed ones when they finish.", context=862_000),
-    session("d", "Commit messages", "idle", minutes=52, context=101_000),
+    session("d", "Commit messages", "idle", minutes=52, context=101_000, prompt="Write a short message for this change"),
     session("e", "Write the user guide", "idle", minutes=130),
+    session("f", "Translate the menu", "idle", minutes=170, context=64_000),
+    session("g", "Plan the summer sale", "idle", minutes=200, context=392_000),
+    session("h", "Clean up old files", "idle", minutes=260, context=177_000),
 ]
 
 
@@ -58,6 +62,8 @@ def draw(compact=False, expanded=None, size=(440, 720)):
         panel.expanded = expanded
         panel.receive(SESSIONS)
         panel.show()
+        if not compact:
+            panel.resize(*size)  # the panel chooses its own height before it is shown
         panel.glass = True
         for _ in range(5):
             QApplication.processEvents()
@@ -88,7 +94,7 @@ if __name__ == "__main__":
     app.setStyle("Fusion")
     if w.core.WINDOWS:
         app.setFont(QFont("Segoe UI", 9))
-    pictures = [draw(expanded="resize"), draw(compact=True)]
+    pictures = [draw(expanded="resize", size=(440, 1010)), draw(compact=True)]
     sheet = backdrop(sum(p.width() for p in pictures) + 90, pictures[0].height() + 60)
     painter, left = QPainter(sheet), 30
     for picture in pictures:

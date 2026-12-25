@@ -108,6 +108,25 @@ class Runs(unittest.TestCase):
             w.MIN_RUN_SECONDS = old
 
 
+class Projects(unittest.TestCase):
+    def names(self, folders, *paths):
+        sessions = [{"id": str(i), "cwd": path and os.path.join(tempfile.gettempdir(), path)} for i, path in enumerate(paths)]
+        w.name_projects(sessions, [os.path.join(tempfile.gettempdir(), f) for f in folders])
+        return [s["project"] for s in sessions]
+
+    def test_folder_that_is_open_in_vscode(self):
+        self.assertEqual(self.names(["shop", "blog"], "shop", "shop/tests/unit", "blog", "shop2", ""),
+                         ["shop", "shop", "blog", "shop2", "Unknown folder"])
+        self.assertEqual(self.names(["shop", "shop/admin"], "shop/admin/src"), ["admin"])
+
+    def test_same_name_in_two_places(self):
+        self.assertEqual(self.names([], "a/app", "b/app", "a/app", "blog"), ["a/app", "b/app", "a/app", "blog"])
+
+    @unittest.skipUnless(w.WINDOWS, "paths differ in case only on Windows")
+    def test_case_of_a_path(self):
+        self.assertEqual(len(set(self.names([], "Shop", "shop"))), 1)
+
+
 class Serve(unittest.TestCase):
     def test_sends_scans_and_ends_with_its_input(self):
         program = subprocess.Popen([sys.executable, w.__file__], stdin=subprocess.PIPE, stdout=subprocess.PIPE)

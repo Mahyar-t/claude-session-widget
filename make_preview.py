@@ -18,16 +18,16 @@ NOW = time.time()
 
 def run(key, title, minutes=83, **changes):
     return {"id": key, "session": "", "task": None, "log": "run.log", "cpu": 3.9, "memory": 2.1e9, "leftover": False,
-            "started": NOW - 60 * minutes, "waiting_loop": False, "title": title, "step": "", "cwd": "C:\\work\\shop",
+            "started": NOW - 60 * minutes, "waiting_loop": False, "title": title, "step": "", "cwd": "C:\\work\\web-shop",
             "command": "C:\\envs\\shop\\python.exe -u " + title, "members": [], "lines": [], "progress": None,
             "error": False, "written": NOW - 60, "quiet": False,
             "load": [3.9 + 0.5 * math.sin(i / 3) for i in range(240)], **changes}
 
 
 def session(key, name, status, runs=(), minutes=11, tool="", reply="", waiting_for="", context=250_000,
-            prompt="Make small versions of all photos"):
+            prompt="Make small versions of all photos", project="web-shop"):
     replies = context // 2500
-    return {"id": key, "name": name, "cwd": "C:\\work\\shop", "status": status, "waiting_for": waiting_for,
+    return {"id": key, "name": name, "cwd": "C:\\work\\" + project, "project": project, "status": status, "waiting_for": waiting_for,
             "since": NOW - 60 * minutes, "where": "claude-vscode", "open": True, "agents": 0, "runs": list(runs),
             "tokens": {"read": context * 90, "written": context * 4 // 5, "replies": replies, "context": context,
                        "window": 1_000_000, "summaries": context // 200_000,
@@ -36,7 +36,7 @@ def session(key, name, status, runs=(), minutes=11, tool="", reply="", waiting_f
 
 
 SESSIONS = [
-    session("a", "Update the login page", "waiting", waiting_for="Which color should the button have?", context=118_000),
+    session("a", "Update the login page", "waiting", waiting_for="Which color should the button have?", context=118_000, project="restaurant-site"),
     session("b", "Resize the product photos", "busy", [
         run("resize", "resize.py --out photos/small --width 800", progress=(0.48, "12 of 25"),
             lines=["[10/25] mug.jpg, 84 KB", "[11/25] lamp.jpg, 91 KB", "[12/25] chair.jpg, 78 KB"]),
@@ -47,9 +47,10 @@ SESSIONS = [
         reply="The tests are running. I will list the failed ones when they finish.", context=862_000),
     session("d", "Commit messages", "idle", minutes=52, context=101_000, prompt="Write a short message for this change"),
     session("e", "Write the user guide", "idle", minutes=130),
-    session("f", "Translate the menu", "idle", minutes=170, context=64_000),
+    session("f", "Translate the menu", "idle", minutes=170, context=64_000, project="restaurant-site",
+            prompt="Translate the menu into French"),
     session("g", "Plan the summer sale", "idle", minutes=200, context=392_000),
-    session("h", "Clean up old files", "idle", minutes=260, context=177_000),
+    session("h", "Clean up old files", "idle", minutes=260, context=177_000, project="restaurant-site"),
 ]
 
 

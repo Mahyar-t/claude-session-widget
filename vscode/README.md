@@ -17,6 +17,8 @@ keeps it in the extension's own folder. uv then fetches Python, if needed, and o
 
 - **Active and Idle tabs:** Active has the sessions that need you, are working, or have a program running.
   Click one of the three cards at the top to hide or show its sessions.
+- **Projects:** with more than one project, the sessions are listed below the name of their project. Click a name
+  to fold it.
 - **Tokens:** how full the context window of each session is, and how many tokens it has read and written.
 - **Runs:** a progress bar with the estimated time left, when a program prints its progress, such as `[3/25]`,
   `sample 3 of 25` or a tqdm bar. Other runs show their processor use. Runs with an error in their log, or

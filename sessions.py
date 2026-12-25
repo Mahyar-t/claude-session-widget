@@ -549,6 +549,34 @@ def open_sessions():
     return found
 
 
+def open_folders():
+    """The folders that are open in the windows of VS Code."""
+    folders = []
+    for path in (CLAUDE / "ide").glob("*.lock"):
+        try:
+            folders += json.loads(path.read_text("utf-8"))["workspaceFolders"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return folders
+
+
+def name_projects(sessions, folders):
+    """Give every session the name of its project: the open folder that contains it, or else its own folder."""
+    def key(path):
+        return os.path.normcase(os.path.normpath(path))
+
+    paths = {}
+    for s in sessions:
+        around = [f for f in folders if s["cwd"] and (key(s["cwd"]) + os.sep).startswith(key(f).rstrip(os.sep) + os.sep)]
+        paths[s["id"]] = max(around, key=len, default=s["cwd"])
+    parts = {key(p): Path(os.path.normpath(p)).parts for p in paths.values() if p}
+    for s in sessions:
+        own = parts.get(key(paths[s["id"]])) if paths[s["id"]] else None
+        # Projects in folders of the same name also get the folders above it
+        length = next((n for n in range(1, len(own)) if sum(p[-n:] == own[-n:] for p in parts.values()) == 1), len(own)) if own else 0
+        s["project"] = "/".join(own[-length:]) if own else "Unknown folder"
+
+
 class Scanner:
     def __init__(self):
         self.processes, self.transcripts = Processes(), Transcripts()
@@ -587,6 +615,7 @@ class Scanner:
         order = {"waiting": 0, "busy": 1}
         sessions.sort(key=lambda s: (order.get(s["status"], 2), not any(not r["waiting_loop"] for r in s["runs"]),
                                      -s["since"]))
+        name_projects(sessions, open_folders())
         return sessions
 
 
@@ -681,7 +710,7 @@ def card(session):
             "cpu": round(run["cpu"], 1), "memory": round(run["memory"] / 2**30, 1), "log": run["log"], "cwd": run["cwd"],
             "written": duration(time.time() - run["written"]) if run["written"] else "", "command": run["command"][:700]})
     texts = {"prompt": last.get("prompt"), "action": last.get("plan") or last.get("tool"), "reply": last.get("reply")}
-    return {"id": session["id"], "name": session["name"], "cwd": session["cwd"], "state": state, "doing": doing,
+    return {"id": session["id"], "name": session["name"], "cwd": session["cwd"], "project": session["project"], "state": state, "doing": doing,
             "age": age, "vscode": session["where"] == "claude-vscode", "runs": runs, "tokens": session.get("tokens"), "steps": last.get("steps"),
             **{key: plain(text or "").strip()[:700] for key, text in texts.items()}}
 
@@ -703,12 +732,7 @@ def open_path(path):
 def open_in_vscode(session):
     """Bring the VS Code window of the project to the front, then show the session in it."""
     folder = os.path.normcase(os.path.normpath(session["cwd"]))
-    windows = set()
-    for path in (CLAUDE / "ide").glob("*.lock"):
-        try:
-            windows |= {os.path.normcase(os.path.normpath(f)) for f in json.loads(path.read_text("utf-8"))["workspaceFolders"]}
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
+    windows = {os.path.normcase(os.path.normpath(f)) for f in open_folders()}
     code = shutil.which("code")
     if not code or folder not in windows:
         raise RuntimeError(f"no VS Code window has {session['cwd']} open")

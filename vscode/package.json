@@ -2,7 +2,7 @@
   "name": "session-widget-for-claude-code",
   "displayName": "Session & Run Manager for Claude Code",
   "description": "Side bar panel with all your Claude Code sessions and the calculations they run, including detached ones. Unofficial.",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "publisher": "MahyarTaherpour",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/Mahyar-t/claude-session-widget.git" },

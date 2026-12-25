@@ -1,7 +1,7 @@
 // Draws the sessions that the extension sends. All text goes in as text, never as HTML.
 const vscode = acquireVsCodeApi();
 const main = document.getElementById('panel');
-const state = Object.assign({ open: '', tab: 'active', off: [] }, vscode.getState());
+const state = Object.assign({ open: '', tab: 'active', off: [], closed: [] }, vscode.getState());
 const unfolded = new Set(); // long texts that are shown; folded again when a card is opened or closed
 let sessions, problem, setup = false, notice = '', asking = '', copied = '', received = Date.now();
 
@@ -155,6 +155,21 @@ function groupView(name, number, label, hint) {
   return node;
 }
 
+/** The sessions, below the names of their projects if there is more than one. */
+function projectsView(list, viewOf) {
+  if (new Set(sessions.map(session => session.project)).size < 2) return viewOf(list);
+  const projects = new Map();
+  for (const session of list) projects.set(session.project, [...projects.get(session.project) || [], session]);
+  const needs = name => projects.get(name).some(session => session.state === 'Needs you');
+  return [...projects.keys()].sort((a, b) => needs(b) - needs(a) || a.localeCompare(b)).flatMap(name => {
+    const own = projects.get(name), open = !state.closed.includes(name);
+    const heading = row('project', name, open, 'project', el('span', 'name', name), el('b', needs(name) ? 'hot' : '', String(own.length)),
+      el('span', 'sign', open ? '−' : '+'));
+    heading.title = `${count(own.length, 'session')} of this project. Click to ${open ? 'hide' : 'show'} ${own.length === 1 ? 'it' : 'them'}.`;
+    return [heading, ...open ? viewOf(own) : []];
+  });
+}
+
 function build() {
   if (problem) {
     return message('Not connected', problem.problem, action('retry', '', 'Try again', 'pill hot'), problem.help ? action('help', '', 'How to install uv') : '');
@@ -173,15 +188,15 @@ function build() {
   const parts = [tabsView(active.length, idle.length, needs.length)];
   if (trouble) parts.push(el('section', 'card', el('p', 'alarm', trouble)));
   if (state.tab === 'idle') {
-    parts.push(el('section', 'card', ...(idle.length ? [el('span', 'pair', el('span', '', 'Session'), el('span', '', 'Context used')), ...idle.map(idleView)]
-      : [el('p', 'soft', 'No idle sessions.')])));
+    parts.push(...(idle.length ? projectsView(idle, list => [el('section', 'card', el('span', 'pair', el('span', '', 'Session'), el('span', '', 'Context used')),
+      ...list.map(idleView))]) : [el('section', 'card', el('p', 'soft', 'No idle sessions.'))]));
     return parts;
   }
   parts.push(el('div', 'groups', groupView('needs', needs.length, needs.length === 1 ? 'needs you' : 'need you', 'Sessions that wait for your answer'),
     groupView('working', working.length, 'working', 'Sessions in which Claude works now'),
     groupView('running', running.length, 'running', 'Claude has finished, but a program of the session still runs')));
   const shown = Object.keys(groups).filter(name => name !== 'idle' && !state.off.includes(name)).flatMap(name => groups[name]);
-  parts.push(...shown.map(sessionView));
+  parts.push(...projectsView(shown, list => list.map(sessionView)));
   const hidden = active.length - shown.length;
   if (!shown.length) parts.push(el('section', 'card', el('p', 'soft', hidden ? `${count(hidden, 'session')} hidden. Click a card above to see ${hidden === 1 ? 'it' : 'them'}.` : 'No active sessions.')));
   return parts;
@@ -214,6 +229,7 @@ main.addEventListener('click', event => {
   } else if (act === 'fold') unfolded.delete(id) || unfolded.add(id);
   else if (act === 'tab') state.tab = id;
   else if (act === 'group') state.off = state.off.includes(id) ? state.off.filter(name => name !== id) : [...state.off, id];
+  else if (act === 'project') state.closed = state.closed.includes(id) ? state.closed.filter(name => name !== id) : [...state.closed, id];
   else if (act === 'ask') asking = id;
   else if (act === 'keep') asking = '';
   else vscode.postMessage({ action: act, id });

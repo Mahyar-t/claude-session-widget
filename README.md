@@ -21,6 +21,9 @@ The panel in VS Code has two tabs. **Active** has the sessions that need you, ar
 program running. **Idle** has the others, one line each. The three cards at the top of **Active** count
 these sessions; click a card to hide or show its sessions.
 
+If the sessions belong to more than one project, they are listed below the name of their project. Click the name to
+fold the project. The project is the folder open in VS Code that contains the session, or else the folder of the session.
+
 | State of a session | Meaning |
 | --- | --- |
 | Needs you | Claude asked a question or waits for a permission |
@@ -83,7 +86,7 @@ to the status bar. While the panel is visible, `extension.js` runs `sessions.py`
 per scan; `panel.js` draws it, and `dots.js` draws the charts. The number of waiting sessions is read without Python, also while the panel is closed.
 
 - Build: `python build_vsix.py`
-- Install on one computer: `code --install-extension session-widget-for-claude-code-0.3.3.vsix`
+- Install on one computer: `code --install-extension session-widget-for-claude-code-0.4.0.vsix`
 - Publish: at <https://marketplace.visualstudio.com/manage>, choose **New extension > Visual Studio Code** and upload the `.vsix`.
   Raise `version` in `vscode/package.json` before every update.
 

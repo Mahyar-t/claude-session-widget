@@ -41,6 +41,13 @@ h1 { font-size: 28px; margin-bottom: 8px; }
 .tab b { font: 900 19px/1 var(--dots); }
 .tab .hot { color: var(--hot); }
 
+.project { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 6px; padding: 2px 15px 0 4px; font-size: 14px; }
+.project b { font: 900 19px/1 var(--dots); }
+.project .hot { color: var(--hot); }
+.project:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+.project .name { flex: 0 1 auto; }
+.project .sign { margin-left: auto; }
+
 .head { display: block; width: 100%; }
 .line { display: flex; align-items: baseline; gap: 8px; }
 .name, .script { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
